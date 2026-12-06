@@ -9,12 +9,12 @@ export type Highlight = {
 export function HighlightsSection({ items }: { items: Highlight[] }) {
   return (
     <section className="mb-16 animate-fade-in-up">
-      <h2 className="text-2xl font-bold mb-6 flex items-center text-white">
+      <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center text-white">
         <span className="text-accent mr-2">*</span> highlights
       </h2>
       <ul className="space-y-4">
         {items.map((item) => (
-          <li key={item.text} className="flex gap-3 text-gray-300">
+          <li key={item.text} className="flex gap-3 text-gray-300 min-w-0 break-words">
             <span className="text-accent shrink-0">-</span>
             {item.href ? (
               <Link
