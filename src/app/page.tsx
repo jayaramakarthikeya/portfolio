@@ -11,7 +11,7 @@ const experienceItems: Item[] = [
     role: "Software Engineer",
     period: "Aug 2025 – Present",
     description:
-      "Edge inference for people-sensing AI that lets industrial robots anticipate human movement, from radar and Wi-Fi signal processing to models deployed on GPUs and NPUs.",
+      "Building real-time perception and signal-processing pipelines for people sensing: GPU-accelerated, multimodal radar and Wi-Fi systems optimized for low-latency deployment on edge GPUs and NPUs, so industrial robots can anticipate the people around them.",
     href: "https://www.algorized.com/",
     image: "",
   },
