@@ -51,12 +51,18 @@ const highlights: Highlight[] = [
     href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7414968801550794752/",
   },
   {
+    text: "Demonstrated learning-enabled multi-camera and lidar BEV fusion to the president of TIER IV North America at Penn's Autoware Center of Excellence.",
+    href: "https://www.linkedin.com/feed/update/urn:li:activity:7318785614647070720/",
+    video: "/videos/bev-fusion.mp4",
+    image: "/images/autoware/bev-fusion.jpg",
+  },
+  {
     text: "1st place in both categories at the 2024 Autonomous Karting Series, Purdue, ahead of UC Berkeley and UCSD.",
     href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7201225126917328897/",
     image: "/images/penn/gokart.gif",
   },
   {
-    text: "32% lower perception latency on autonomous vehicles through quantization and TensorRT.",
+    text: "Autonomous driving on the open-source Autoware stack, with 3D perception made 32% faster through quantization and TensorRT.",
     href: "https://www.youtube.com/watch?v=0vtvaOf4Hbo",
     image: "/images/autoware/eve.gif",
   },
