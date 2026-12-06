@@ -22,7 +22,7 @@ const experienceItems: Item[] = [
     description:
       "Reduced 3D detection and HD-mapping latency by 32% with quantization and TensorRT, and built the multi-camera and lidar data pipeline behind real-time bird's-eye-view fusion.",
     href: "https://www.youtube.com/watch?v=0vtvaOf4Hbo",
-    image: "/images/autoware/eve.gif",
+    image: "",
   },
   {
     title: "xLab, University of Pennsylvania",
@@ -31,7 +31,7 @@ const experienceItems: Item[] = [
     description:
       "Learned vehicle dynamics with Koopman operators for fast model-predictive control, and built the planning for an autonomous go-kart that cut race time by 26%.",
     href: "https://www.youtube.com/watch?v=pdBTIgp2APQ",
-    image: "/images/penn/gokart.gif",
+    image: "",
   },
   {
     title: "Banyan Intelligence",
@@ -40,22 +40,25 @@ const experienceItems: Item[] = [
     description:
       "Architected a RAN simulator with ML-driven handover, which helped secure a deal with a $2.8 billion company.",
     href: "https://www.fsid-iisc.in/incubatees/banyan-intelligence/",
-    image: "/images/bi/bi.png",
+    image: "",
   },
 ]
 
 const highlights: Highlight[] = [
   {
     text: "Algorized's Predictive Safety Engine, shown with KUKA and Texas Instruments, named Best of CES 2026.",
+    image: "/images/algorized/ces-2026.jpg",
     href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7414968801550794752/",
   },
   {
     text: "1st place in both categories at the 2024 Autonomous Karting Series, Purdue, ahead of UC Berkeley and UCSD.",
     href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7201225126917328897/",
+    image: "/images/penn/gokart.gif",
   },
   {
     text: "32% lower perception latency on autonomous vehicles through quantization and TensorRT.",
     href: "https://www.youtube.com/watch?v=0vtvaOf4Hbo",
+    image: "/images/autoware/eve.gif",
   },
 ]
 

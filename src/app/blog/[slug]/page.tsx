@@ -1,3 +1,4 @@
+import "katex/dist/katex.min.css"
 import { notFound } from "next/navigation"
 import { MDX } from "@/app/blog/[slug]/mdx"
 import { getPostBySlug } from "@/lib/blog"
