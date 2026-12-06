@@ -59,3 +59,15 @@ body {
 .prose code span {
   @apply font-medium text-gray-200;
 }
+
+/* Long equations and tables scroll inside themselves instead of widening the page */
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
