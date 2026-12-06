@@ -1,3 +1,4 @@
+import "katex/dist/katex.min.css"
 import { notFound } from "next/navigation"
 import { MDX } from "@/app/blog/[slug]/mdx"
 import { getPostBySlug } from "@/lib/blog"
@@ -65,7 +66,7 @@ export default async function Post({ params }: PageProps) {
         }}
       /> */}
 
-      <h1 className="text-4xl font-bold mb-4 text-white">
+      <h1 className="text-3xl sm:text-4xl font-bold mb-4 text-white break-words">
         <span className="text-accent mr-2">*</span>
         {post.metadata.title}
       </h1>

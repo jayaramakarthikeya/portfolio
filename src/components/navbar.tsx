@@ -21,6 +21,9 @@ export function Navbar() {
         case "h":
           router.push("/")
           break
+        case "p":
+          router.push("/projects")
+          break
         case "b":
           router.push("/blog")
           break
@@ -32,14 +35,21 @@ export function Navbar() {
   }, [router])
 
   return (
-    <nav className="flex items-center justify-between mb-12 text-sm">
-      <div className="flex space-x-4">
-        <p>press: </p>
+    <nav className="flex items-center justify-between mb-8 sm:mb-12 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <p className="hidden sm:block">press: </p>
         <Link
           href="/"
           className="hover:text-accent transition-colors duration-200"
         >
           [h] home
+        </Link>
+        <Link
+          href="/projects"
+          prefetch={true}
+          className="hover:text-accent transition-colors duration-200"
+        >
+          [p] projects
         </Link>
         <Link
           href="/blog"

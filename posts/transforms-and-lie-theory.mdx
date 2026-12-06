@@ -1,0 +1,383 @@
+---
+title: "Transforms and Lie Theory for Robotics"
+description: "Rotations, quaternions and Lie groups for state estimation: the intuition behind SO(3) and SE(3), with Eigen and Sophus code."
+date: "Jan 31, 2025"
+---
+
+Every localization, SLAM or sensor-fusion system eventually hits the same problem: **how do you optimize over rotations?** A rotation matrix must stay orthogonal with determinant 1, so every pose estimate becomes a constrained optimization problem. Lie theory removes the constraint. You do calculus in a flat tangent space, then map the result back onto the manifold of valid poses.
+
+This post builds that up in two parts. First, the practical toolkit of rotations, quaternions and rigid transforms in [Eigen](https://eigen.tuxfamily.org). Then Lie groups, Lie algebras and the derivatives that optimizers need, with [Sophus](https://github.com/strasdat/Sophus). The goal is working intuition rather than rigorous proofs.
+
+## Part 1: Coordinate transforms with Eigen
+
+Eigen is the linear-algebra layer underneath most robotics C++: Sophus, g2o and Ceres all build on it.
+
+### Matrices and vectors
+
+Everything is an instance of one template, `Matrix<Scalar, Rows, Cols>`. Common sizes have typedefs:
+
+```cpp
+Eigen::Matrix<float, 3, 3> m;   // same as Matrix3f
+Eigen::Matrix3d m_d;            // 3x3 double
+Eigen::Vector3d v(1, 2, 3);     // a 3x1 matrix
+
+m << 1, 2, 3,
+     4, 5, 6,
+     7, 8, 9;                   // comma initializer, row-major order
+
+Eigen::Vector3d ones = Eigen::Vector3d::Ones();
+ones(1) = 3;                    // element access with ()
+```
+
+### Rotation representations
+
+There are three representations worth knowing, and Eigen converts between all of them.
+
+**Rotation matrix.** $R \in \mathbb{R}^{3\times3}$ with $R^\top R = I$ and $\det R = 1$. Nine numbers for three degrees of freedom.
+
+**Angle-axis.** A unit axis $\mathbf{n}$ and an angle $\theta$, or equivalently the rotation vector $\boldsymbol{\phi} = \theta\mathbf{n}$:
+
+```cpp
+Eigen::AngleAxisd rot(M_PI / 4, Eigen::Vector3d(0, 0, 1)); // 45° about z
+Eigen::Matrix3d R = rot.toRotationMatrix();
+
+Eigen::Vector3d v(1, 0, 1);
+Eigen::Vector3d a = rot * v;  // (0.707, 0.707, 1)
+Eigen::Vector3d b = R * v;    // identical
+```
+
+**Euler angles.** Yaw, pitch and roll ($\gamma, \beta, \alpha$) about $z$, $y$ and $x$. They're the most intuitive, and the most dangerous. At certain configurations two rotation axes line up and you lose a degree of freedom. That's **gimbal lock**, and it's why Euler angles belong in user interfaces, not in filters or optimizers.
+
+```cpp
+Eigen::Vector3d ypr = R.eulerAngles(2, 1, 0); // yaw = π/4, pitch = roll = 0
+```
+
+### Rigid-body transforms
+
+Homogeneous coordinates fold rotation and translation into one matrix:
+
+$$
+\tilde{\mathbf{x}} = \begin{bmatrix} x \\ y \\ z \\ 1 \end{bmatrix},
+\qquad
+T = \begin{bmatrix} R & \mathbf{t} \\ \mathbf{0}^\top & 1 \end{bmatrix}
+$$
+
+Eigen's `Isometry3d` is that $4\times4$ matrix, and `operator*` handles the homogeneous bookkeeping for you:
+
+```cpp
+Eigen::Isometry3d T = Eigen::Isometry3d::Identity();
+T.rotate(rot);
+T.pretranslate(Eigen::Vector3d(1, 3, 4));
+
+Eigen::Vector3d v_transformed = T * v; // R v + t = (1.707, 3.707, 5)
+```
+
+### Quaternions
+
+In the complex plane, multiplying by $e^{i\theta} = \cos\theta + i\sin\theta$ rotates by $\theta$. Unit quaternions do the same job in 3D:
+
+$$
+q = s + x\,i + y\,j + z\,k = [s, \mathbf{v}]^\top,
+\qquad
+i^2 = j^2 = k^2 = ijk = -1
+$$
+
+The rules that matter:
+
+| Operation | Definition |
+| --- | --- |
+| Product | $q_1 q_2 = [\,s_1 s_2 - \mathbf{v}_1^\top\mathbf{v}_2,\; s_1\mathbf{v}_2 + s_2\mathbf{v}_1 + \mathbf{v}_1 \times \mathbf{v}_2\,]^\top$ |
+| Conjugate | $q^* = [s, -\mathbf{v}]^\top$ |
+| Norm | $\lVert q \rVert = \sqrt{s^2 + x^2 + y^2 + z^2}$, and $\lVert q_1 q_2 \rVert = \lVert q_1 \rVert \lVert q_2 \rVert$ |
+| Inverse | $q^{-1} = q^* / \lVert q \rVert^2$, which is just $q^*$ for a unit quaternion |
+
+The cross product in the multiplication rule makes it **non-commutative**, just like rotations.
+
+To rotate a point $\mathbf{p}$, embed it as a pure quaternion $p = [0, \mathbf{p}]^\top$ and sandwich it:
+
+$$
+p' = q\,p\,q^{-1}
+$$
+
+The imaginary part of $p'$ is the rotated point. Eigen does this for you:
+
+```cpp
+Eigen::Quaterniond q(rot);              // from angle-axis (or from R)
+std::cout << q.coeffs().transpose();    // (x, y, z, w) = (0, 0, 0.383, 0.924)
+
+Eigen::Vector3d r1 = q * v;                                       // (0.707, 0.707, 1)
+Eigen::Vector3d r2 = (q * Eigen::Quaterniond(0, 1, 0, 1) * q.inverse()).vec(); // same
+```
+
+Note that `coeffs()` stores the real part **last**, while the constructor `Quaterniond(w, x, y, z)` takes it **first**. That mismatch has caused many bugs.
+
+### Worked example: two robots
+
+*Adapted from Gao and Zhang's* 14 Lectures on Visual SLAM.
+
+Two robots sit in a world frame $W$. Their poses $T_{R_k W}$ (world to robot $k$) are:
+
+- $q_1 = [0.35, 0.2, 0.3, 0.1]^\top$, $\mathbf{t}_1 = [0.3, 0.1, 0.1]^\top$
+- $q_2 = [-0.5, 0.4, -0.1, 0.2]^\top$, $\mathbf{t}_2 = [-0.1, 0.5, 0.3]^\top$
+
+Robot 1 sees a point at $\mathbf{p}_{R_1} = [0.5, 0, 0.2]^\top$. Where is it in robot 2's frame?
+
+Read transforms right to left. Go from robot 1 to the world, then from the world to robot 2:
+
+$$
+\mathbf{p}_{R_2} = T_{R_2 W}\, T_{R_1 W}^{-1}\, \mathbf{p}_{R_1}
+$$
+
+```cpp
+Eigen::Quaterniond q1(0.35, 0.2, 0.3, 0.1), q2(-0.5, 0.4, -0.1, 0.2);
+q1.normalize();
+q2.normalize();
+
+Eigen::Isometry3d T1w(q1), T2w(q2);
+T1w.pretranslate(Eigen::Vector3d(0.3, 0.1, 0.1));
+T2w.pretranslate(Eigen::Vector3d(-0.1, 0.5, 0.3));
+
+Eigen::Vector3d p1(0.5, 0, 0.2);
+Eigen::Vector3d p2 = T2w * T1w.inverse() * p1; // (-0.0310, 0.7350, 0.2961)
+```
+
+## Part 2: Lie theory for robotics
+
+### Why we need it
+
+In SLAM we estimate unknown poses from observations by minimizing an error. With rotation matrices, the variables must satisfy $R^\top R = I$, which makes the problem constrained and much harder. Lie theory lets us optimize over unconstrained vectors instead.
+
+### Groups and Lie groups
+
+A **group** $G = (A, \cdot)$ is a set with one operation that satisfies:
+
+1. **Closure:** $a_1 \cdot a_2 \in A$
+2. **Associativity:** $(a_1 \cdot a_2) \cdot a_3 = a_1 \cdot (a_2 \cdot a_3)$
+3. **Identity:** there is an $e$ with $e \cdot a = a \cdot e = a$
+4. **Inverse:** every $a$ has an $a^{-1}$ with $a \cdot a^{-1} = e$
+
+A **Lie group** is a group that is also a smooth manifold. The two that run robotics are rotations and rigid-body motions:
+
+$$
+SO(3) = \{ R \in \mathbb{R}^{3\times3} \mid R^\top R = I,\ \det R = 1 \}
+$$
+
+$$
+SE(3) = \left\{ T = \begin{bmatrix} R & \mathbf{t} \\ \mathbf{0}^\top & 1 \end{bmatrix} \in \mathbb{R}^{4\times4} \;\middle|\; R \in SO(3),\ \mathbf{t} \in \mathbb{R}^3 \right\}
+$$
+
+Neither is closed under addition: the sum of two rotation matrices is not a rotation. That's exactly why naive gradient descent fails on them.
+
+An analogy helps. The Earth is a curved manifold, and doing geometry on it directly is painful, so we use flat maps. A Lie group's flat map is its **Lie algebra**: the tangent space at the identity.
+
+### The Lie algebra of SO(3)
+
+Take a rotation that changes over time, like a quadrotor turning while surveying a site. Differentiate the constraint $R(t)R(t)^\top = I$:
+
+$$
+\dot{R}R^\top + R\dot{R}^\top = 0
+\quad\Longrightarrow\quad
+\dot{R}R^\top = -\big(\dot{R}R^\top\big)^\top
+$$
+
+So $\dot{R}R^\top$ is skew-symmetric. Every skew-symmetric matrix corresponds to a vector through the **hat** operator, the same one behind the cross product $\mathbf{a} \times \mathbf{b} = \mathbf{a}^\wedge \mathbf{b}$:
+
+$$
+\boldsymbol{\phi}^\wedge =
+\begin{bmatrix}
+0 & -\phi_3 & \phi_2 \\
+\phi_3 & 0 & -\phi_1 \\
+-\phi_2 & \phi_1 & 0
+\end{bmatrix}
+$$
+
+**Vee**, $(\cdot)^\vee$, goes the other way. Writing $\dot{R}R^\top = \boldsymbol{\phi}^\wedge$ gives the ODE $\dot{R} = \boldsymbol{\phi}^\wedge R$. Starting from $R(0) = I$ with constant $\boldsymbol{\phi}$, its solution is
+
+$$
+R(t) = \exp\big(\boldsymbol{\phi}^\wedge t\big)
+$$
+
+So $\boldsymbol{\phi} \in \mathbb{R}^3$ lives in the tangent space at the identity, called $\mathfrak{so}(3)$, and the matrix exponential takes it onto the group.
+
+Formally, a Lie algebra is a vector space with a **Lie bracket** $[\cdot,\cdot]$ satisfying closure, bilinearity, alternativity ($[X, X] = 0$) and the Jacobi identity. For $\mathfrak{so}(3)$ the bracket is the cross product:
+
+$$
+[\boldsymbol{\phi}_1, \boldsymbol{\phi}_2] = \big(\boldsymbol{\phi}_1^\wedge \boldsymbol{\phi}_2^\wedge - \boldsymbol{\phi}_2^\wedge \boldsymbol{\phi}_1^\wedge\big)^\vee
+$$
+
+### The Lie algebra of SE(3)
+
+$\mathfrak{se}(3)$ stacks a translation-like part $\boldsymbol{\rho}$ on top of a rotation part $\boldsymbol{\phi}$:
+
+$$
+\boldsymbol{\xi} = \begin{bmatrix} \boldsymbol{\rho} \\ \boldsymbol{\phi} \end{bmatrix} \in \mathbb{R}^6,
+\qquad
+\boldsymbol{\xi}^\wedge = \begin{bmatrix} \boldsymbol{\phi}^\wedge & \boldsymbol{\rho} \\ \mathbf{0}^\top & 0 \end{bmatrix} \in \mathbb{R}^{4\times4}
+$$
+
+### Exponential and logarithm maps
+
+The exponential map goes from the algebra to the group, and the logarithm comes back. For a matrix, the exponential is its Taylor series:
+
+$$
+\exp(\boldsymbol{\phi}^\wedge) = \sum_{k=0}^{\infty} \frac{1}{k!}\big(\boldsymbol{\phi}^\wedge\big)^k
+$$
+
+Write $\boldsymbol{\phi} = \theta\mathbf{n}$ with $\lVert\mathbf{n}\rVert = 1$. The unit-axis hat matrix has two identities that collapse the series: $\mathbf{n}^\wedge\mathbf{n}^\wedge = \mathbf{n}\mathbf{n}^\top - I$ and $\mathbf{n}^\wedge\mathbf{n}^\wedge\mathbf{n}^\wedge = -\mathbf{n}^\wedge$. Grouping the odd and even powers turns them into the sine and cosine series:
+
+$$
+\exp(\theta\mathbf{n}^\wedge) = \cos\theta\, I + (1 - \cos\theta)\,\mathbf{n}\mathbf{n}^\top + \sin\theta\, \mathbf{n}^\wedge
+$$
+
+That's **Rodrigues' formula**. The exponential map of $\mathfrak{so}(3)$ is exactly the angle-axis-to-matrix conversion.
+
+The logarithm reverses it. Take the trace of both sides to get the angle, then find the axis as the eigenvector with eigenvalue 1:
+
+$$
+\theta = \arccos\frac{\operatorname{tr}(R) - 1}{2},
+\qquad
+R\mathbf{n} = \mathbf{n}
+$$
+
+For $SE(3)$, the rotation block is the same, and the translation picks up a Jacobian $J$:
+
+$$
+\exp(\boldsymbol{\xi}^\wedge) = \begin{bmatrix} R & J\boldsymbol{\rho} \\ \mathbf{0}^\top & 1 \end{bmatrix},
+\qquad
+J = \frac{\sin\theta}{\theta} I + \Big(1 - \frac{\sin\theta}{\theta}\Big)\mathbf{n}\mathbf{n}^\top + \frac{1 - \cos\theta}{\theta}\mathbf{n}^\wedge
+$$
+
+To take the logarithm, recover $\theta$ and $\mathbf{n}$ from $R$, build $J$, and solve $\mathbf{t} = J\boldsymbol{\rho}$ for $\boldsymbol{\rho}$.
+
+### BCH: composing in the algebra
+
+For scalars, $e^a e^b = e^{a+b}$. For matrices it isn't true, because they don't commute. The **Baker–Campbell–Hausdorff** formula gives the correction:
+
+$$
+\ln\!\big(\exp(\boldsymbol{\phi}_1^\wedge)\exp(\boldsymbol{\phi}_2^\wedge)\big)^\vee
+= \boldsymbol{\phi}_1 + \boldsymbol{\phi}_2 + \tfrac{1}{2}[\boldsymbol{\phi}_1, \boldsymbol{\phi}_2]
++ \tfrac{1}{12}[\boldsymbol{\phi}_1, [\boldsymbol{\phi}_1, \boldsymbol{\phi}_2]]
+- \tfrac{1}{12}[\boldsymbol{\phi}_2, [\boldsymbol{\phi}_1, \boldsymbol{\phi}_2]] + \cdots
+$$
+
+The useful part is what happens when one term is tiny, as in an optimizer step:
+
+$$
+\ln\!\big(\exp(\boldsymbol{\phi}_1^\wedge)\exp(\boldsymbol{\phi}_2^\wedge)\big)^\vee \approx
+\begin{cases}
+J_l(\boldsymbol{\phi}_2)^{-1}\boldsymbol{\phi}_1 + \boldsymbol{\phi}_2 & \text{if } \boldsymbol{\phi}_1 \text{ is small} \\[4pt]
+J_r(\boldsymbol{\phi}_1)^{-1}\boldsymbol{\phi}_2 + \boldsymbol{\phi}_1 & \text{if } \boldsymbol{\phi}_2 \text{ is small}
+\end{cases}
+$$
+
+The left Jacobian is the same $J$ as above, and the right Jacobian is $J_r(\boldsymbol{\phi}) = J_l(-\boldsymbol{\phi})$:
+
+$$
+J_l = \frac{\sin\theta}{\theta} I + \Big(1 - \frac{\sin\theta}{\theta}\Big)\mathbf{n}\mathbf{n}^\top + \frac{1 - \cos\theta}{\theta}\mathbf{n}^\wedge,
+\qquad
+J_l^{-1} = \frac{\theta}{2}\cot\frac{\theta}{2}\, I + \Big(1 - \frac{\theta}{2}\cot\frac{\theta}{2}\Big)\mathbf{n}\mathbf{n}^\top - \frac{\theta}{2}\mathbf{n}^\wedge
+$$
+
+In words, left-multiplying a rotation by a small $\Delta R = \exp(\Delta\boldsymbol{\phi}^\wedge)$ is the same as adding $J_l^{-1}\Delta\boldsymbol{\phi}$ in the algebra. Conversely, adding a small $\Delta\boldsymbol{\phi}$ in the algebra is the same as multiplying on the group:
+
+$$
+\exp\big((\boldsymbol{\phi} + \Delta\boldsymbol{\phi})^\wedge\big)
+= \exp\big((J_l\Delta\boldsymbol{\phi})^\wedge\big)\exp(\boldsymbol{\phi}^\wedge)
+= \exp(\boldsymbol{\phi}^\wedge)\exp\big((J_r\Delta\boldsymbol{\phi})^\wedge\big)
+$$
+
+The same holds for $SE(3)$ with its own 6×6 Jacobians.
+
+### Derivatives: the perturbation model
+
+An optimizer needs $\partial(R\mathbf{p})/\partial R$, but $SO(3)$ has no addition, so the usual limit doesn't exist. There are two ways around it.
+
+**Differentiate with respect to the Lie algebra.** Perturb $\boldsymbol{\phi}$ by $\delta\boldsymbol{\phi}$, apply BCH, and expand to first order:
+
+$$
+\frac{\partial\, (\exp(\boldsymbol{\phi}^\wedge)\mathbf{p})}{\partial \boldsymbol{\phi}} = -(R\mathbf{p})^\wedge J_l
+$$
+
+That's correct, but $J_l$ is expensive and messy.
+
+**Perturb the group instead.** Left-multiply by a small rotation $\exp(\delta\boldsymbol{\phi}^\wedge) \approx I + \delta\boldsymbol{\phi}^\wedge$ and differentiate with respect to $\delta\boldsymbol{\phi}$:
+
+$$
+\frac{\partial (R\mathbf{p})}{\partial \delta\boldsymbol{\phi}}
+= \lim_{\delta\boldsymbol{\phi}\to 0} \frac{\delta\boldsymbol{\phi}^\wedge R\mathbf{p}}{\delta\boldsymbol{\phi}}
+= \lim_{\delta\boldsymbol{\phi}\to 0} \frac{-(R\mathbf{p})^\wedge\delta\boldsymbol{\phi}}{\delta\boldsymbol{\phi}}
+= -(R\mathbf{p})^\wedge
+$$
+
+The Jacobian disappears. This **perturbation model** is what Ceres, g2o and GTSAM use under the hood. For $SE(3)$, with $\delta\boldsymbol{\xi} = [\delta\boldsymbol{\rho}, \delta\boldsymbol{\phi}]^\top$:
+
+$$
+\frac{\partial (T\mathbf{p})}{\partial \delta\boldsymbol{\xi}}
+= \begin{bmatrix} I & -(R\mathbf{p} + \mathbf{t})^\wedge \\ \mathbf{0}^\top & \mathbf{0}^\top \end{bmatrix}
+\in \mathbb{R}^{4\times6}
+$$
+
+### The adjoint
+
+The adjoint describes how a rotation acts on the algebra itself: conjugating a tangent vector by $R$ is the same as rotating it. Start from the fact that rotations preserve cross products, $R(\mathbf{a} \times \mathbf{b}) = R\mathbf{a} \times R\mathbf{b}$:
+
+$$
+R\,\boldsymbol{\phi}^\wedge R^\top = (R\boldsymbol{\phi})^\wedge
+\quad\Longrightarrow\quad
+\operatorname{Ad}(R)\,\boldsymbol{\phi} = R\boldsymbol{\phi}
+$$
+
+In practice this lets you move a perturbation from one side of a pose to the other, $R\exp(\boldsymbol{\phi}^\wedge) = \exp\big((R\boldsymbol{\phi})^\wedge\big)R$. That comes up constantly when chaining transforms in pose-graph optimization.
+
+### Sophus in practice
+
+Sophus wraps all of this in a few types: `SO3d` and `SE3d`, with `exp`, `log`, `hat` and `vee`.
+
+```cpp
+#include <sophus/se3.hpp>
+
+Eigen::Matrix3d R = Eigen::AngleAxisd(M_PI / 2, Eigen::Vector3d(0, 0, 1)).toRotationMatrix();
+Eigen::Quaterniond q(R);
+
+Sophus::SO3d SO3_R(R), SO3_q(q);        // same rotation either way
+
+Eigen::Vector3d so3 = SO3_R.log();      // (0, 0, 1.5708)
+Eigen::Matrix3d Phi = Sophus::SO3d::hat(so3);
+Eigen::Vector3d back = Sophus::SO3d::vee(Phi); // round-trips to so3
+
+// Left perturbation: a tiny rotation about x
+Eigen::Vector3d dphi(1e-4, 0, 0);
+Sophus::SO3d R_updated = Sophus::SO3d::exp(dphi) * SO3_R;
+```
+
+The same pattern works for $SE(3)$. Note that Sophus orders $\boldsymbol{\xi}$ with translation first:
+
+```cpp
+using Vector6d = Eigen::Matrix<double, 6, 1>;
+
+Sophus::SE3d T(R, Eigen::Vector3d(1, 0, 0));
+Vector6d se3 = T.log();                 // (0.785, -0.785, 0, 0, 0, 1.571)
+
+Vector6d dxi;
+dxi << 1e-4, 0, 0, 0, 0, 0;             // nudge along x
+Sophus::SE3d T_updated = Sophus::SE3d::exp(dxi) * T; // translation becomes (1.0001, 0, 0)
+```
+
+The `exp(update) * T` pattern is the whole of a pose update in a Gauss-Newton or Levenberg-Marquardt step: compute a 6-vector in the tangent space, map it to the group, and left-multiply.
+
+## Takeaways
+
+- Rotations and poses live on curved manifolds ($SO(3)$, $SE(3)$), so you can't add them.
+- Their Lie algebras ($\mathfrak{so}(3)$, $\mathfrak{se}(3)$) are flat vector spaces where you can add and differentiate.
+- $\exp$ and $\log$ connect the two. For rotations, $\exp$ is Rodrigues' formula.
+- BCH says small steps in the algebra become multiplications on the group, through a Jacobian.
+- The left-perturbation model gives clean derivatives like $-(R\mathbf{p})^\wedge$, and it's what real solvers use.
+
+## References
+
+1. Timothy D. Barfoot, *State Estimation for Robotics*, Cambridge University Press, 2017.
+2. Xiang Gao, Tao Zhang, Yi Liu and Qinrui Yan, *14 Lectures on Visual SLAM: From Theory to Practice*, 2017.
+3. Joan Solà, Jeremie Deray and Dinesh Atchuthan, [*A micro Lie theory for state estimation in robotics*](https://arxiv.org/abs/1812.01537), 2018.
+4. Joan Solà, *Lie theory for the roboticist*, lecture on YouTube, 2022.
+
+Spot an error or have a question? Email me at [hey@jkarthik.com](mailto:hey@jkarthik.com).
