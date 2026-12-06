@@ -103,20 +103,20 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
                     href={project.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-200 hover:text-accent transition-colors duration-200"
+                    className="min-w-0 break-words text-gray-200 hover:text-accent transition-colors duration-200"
                   >
                     {project.title.toLowerCase()}
                   </Link>
                 ) : (
-                  <span className="text-gray-200">
+                  <span className="min-w-0 break-words text-gray-200">
                     {project.title.toLowerCase()}
                   </span>
                 )}
-                <span className="text-sm text-gray-400 sm:text-right">
+                <span className="text-xs sm:text-sm text-gray-500 sm:text-gray-400 sm:text-right sm:shrink-0 break-words">
                   {project.tags.join(" • ")}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-gray-400 leading-relaxed">
+              <p className="mt-1 text-sm text-gray-400 leading-relaxed break-words">
                 {project.description}
               </p>
             </div>

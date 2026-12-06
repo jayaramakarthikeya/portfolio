@@ -26,25 +26,28 @@ export function SectionList({
 }: SectionListProps) {
   return (
     <section className="mb-16 animate-fade-in-up">
-      <h2 className="text-2xl font-bold mb-6 flex items-center text-white">
+      <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center text-white">
         <span className="text-accent mr-2">*</span> {title}
       </h2>
       <div className="space-y-8">
         {items.map((item, index) => (
-          <div key={item.title} className="group flex items-start space-x-4">
+          <div
+            key={item.title}
+            className="group flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4"
+          >
             {/* Render image */}
             {item.image && (
               <img
                 src={item.image}
                 alt={`${item.title} logo`}
-                className="w-48 h-32 object-cover rounded-lg"
+                className="w-full max-w-full h-auto sm:w-48 sm:h-32 sm:shrink-0 object-cover rounded-lg"
               />
             )}
             {/* Content block */}
-            <div>
+            <div className="min-w-0 break-words">
               {/* Title and subtitle */}
               <Link href={item.href} target="_blank">
-                <h3 className="text-xl font-semibold mb-1 text-white group-hover:text-accent transition-colors duration-200">
+                <h3 className="text-lg sm:text-xl font-semibold mb-1 text-white group-hover:text-accent transition-colors duration-200">
                   {item.title}
                 </h3>
                 <p className="text-sm text-gray-400 mb-4">

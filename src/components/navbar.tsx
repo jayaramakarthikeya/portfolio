@@ -35,9 +35,9 @@ export function Navbar() {
   }, [router])
 
   return (
-    <nav className="flex items-center justify-between mb-12 text-sm">
-      <div className="flex space-x-4">
-        <p>press: </p>
+    <nav className="flex items-center justify-between mb-8 sm:mb-12 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <p className="hidden sm:block">press: </p>
         <Link
           href="/"
           className="hover:text-accent transition-colors duration-200"

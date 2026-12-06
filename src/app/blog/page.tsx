@@ -11,7 +11,7 @@ const posts = getPosts().sort(
 export default async function BlogPage() {
   return (
     <main className="animate-fade-in-up relative">
-      <h1 className="text-4xl font-bold mb-8 text-white">
+      <h1 className="text-3xl sm:text-4xl font-bold mb-6 sm:mb-8 text-white">
         <span className="text-accent mr-2">*</span>
         <ScrambleText text="blog" />
       </h1>
