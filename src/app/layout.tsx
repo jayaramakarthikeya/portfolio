@@ -48,7 +48,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <Analytics />
       <body
         className={`${geistMono.variable} antialiased min-h-screen font-mono`}
       >
@@ -56,6 +55,7 @@ export default function RootLayout({
           <Navbar />
           {children}
         </div>
+        <Analytics />
       </body>
     </html>
   )
