@@ -26,7 +26,6 @@ export const projects: Project[] = [
     description:
       "Full autonomy stack for a 1/10-scale race car: perception, particle-filter localization, RRT planning and control on a Jetson NX with a Hokuyo 2D lidar and ROS 2.",
     tags: ["motion planning", "rrt", "particle filter", "ros 2", "jetson"],
-    href: "https://drive.google.com/file/d/1nya9irF75gcDkt4mYcmh5Bd1g2l98XH2/view?usp=sharing",
   },
   {
     slug: "seg-distributed",
