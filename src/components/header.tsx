@@ -4,25 +4,40 @@ import { MapPin, Building2 } from "lucide-react"
 export function Header() {
   return (
     <header className="mb-8 space-y-4">
-      <h1 className="text-4xl font-bold mb-4 animate-fade-in text-white">
+      <h1 className="text-3xl sm:text-4xl font-bold mb-4 animate-fade-in text-white break-words">
         <span className="inline-block">
           <ScrambleText text="Karthikeya Jayarama" />
         </span>
       </h1>
-      <div className="flex flex-col gap-2 text-gray-400">
+      <div className="flex flex-col gap-2 text-sm sm:text-base text-gray-400">
         <div className="flex items-center gap-2">
-          <MapPin className="w-4 h-4" />
-          Philadelphia, PA
+          <MapPin className="w-4 h-4 shrink-0" />
+          Campbell, California
         </div>
         <div className="flex items-center gap-2">
-          <Building2 className="w-4 h-4" />
-          Robotics @ Penn
+          <Building2 className="w-4 h-4 shrink-0" />
+          Software Engineer @ Algorized
         </div>
       </div>
-      <p className="leading-relaxed animate-fade-in-up">
-      <b>Currently I&apos;m open to network for Full Time Roles starting from June, 2025. Please reach out to me through my email or linkedin.</b> I&apos;m a graduate student at the University of Pennsylvania and Robotics Software Engineer at the Autoware Foundation. My main current focus in on end to end autonomous driving with focus on perception, localization and mapping. 
-        If I&apos;m not coding, I&apos;m probably travelling, playing video games or watching comedy. 
-      </p>
+      <div className="space-y-4 leading-relaxed animate-fade-in-up break-words">
+        <p>
+          I&apos;m a software engineer building inference for machines that
+          share space with people. At Algorized, I develop real-time perception
+          that helps industrial robots sense and anticipate the humans around
+          them.
+        </p>
+        <p>
+          Before that, I worked on perception and localization for autonomous
+          vehicles at the Autoware Foundation and on learned vehicle dynamics at
+          Penn&apos;s xLab. I hold an MS in Electrical and Systems Engineering
+          from the University of Pennsylvania.
+        </p>
+        <p className="text-gray-400">
+          Off the clock, I&apos;m usually exploring a new city, losing at video
+          games or catching a stand-up set: three things no model has managed
+          to predict about me yet.
+        </p>
+      </div>
     </header>
   )
 }
