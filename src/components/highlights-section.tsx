@@ -7,18 +7,32 @@ export type Highlight = {
   href?: string
   // Demo GIF or photo. Without one, the card shows `label` as a typographic tile.
   image?: string
+  // Short muted looping clip; `image` is used as its poster frame.
+  video?: string
   label?: string
 }
 
 function Media({ item }: { item: Highlight }) {
   return (
     <div className="relative w-full aspect-video overflow-hidden rounded-md bg-gray-900 border border-gray-800">
-      {item.image ? (
+      {item.video ? (
+        <video
+          src={item.video}
+          poster={item.image}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : item.image ? (
         <Image
           src={item.image}
           alt=""
           fill
-          sizes="(min-width: 640px) 33vw, 100vw"
+          sizes="(min-width: 640px) 50vw, 100vw"
           unoptimized={item.image.endsWith(".gif")}
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
@@ -39,7 +53,7 @@ export function HighlightsSection({ items }: { items: Highlight[] }) {
       <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center text-white">
         <span className="text-accent mr-2">*</span> highlights
       </h2>
-      <ul className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {items.map((item) => {
           const body = (
             <>
