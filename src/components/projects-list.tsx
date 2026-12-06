@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import type { Project } from "@/lib/projects"
 
 // Same search + keyboard navigation as the blog listing (see posts.tsx),
@@ -97,28 +98,43 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
                   : ""
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 sm:gap-4">
-                {project.href ? (
-                  <Link
-                    href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-w-0 break-words text-gray-200 hover:text-accent transition-colors duration-200"
-                  >
-                    {project.title.toLowerCase()}
-                  </Link>
-                ) : (
-                  <span className="min-w-0 break-words text-gray-200">
-                    {project.title.toLowerCase()}
-                  </span>
-                )}
-                <span className="text-xs sm:text-sm text-gray-500 sm:text-gray-400 sm:text-right sm:shrink-0 break-words">
-                  {project.tags.join(" • ")}
-                </span>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="relative w-full sm:w-48 sm:shrink-0 aspect-video overflow-hidden rounded-md bg-gray-900">
+                  <Image
+                    src={project.image}
+                    alt={`${project.title} demo`}
+                    fill
+                    sizes="(min-width: 640px) 192px, 100vw"
+                    unoptimized={project.image.endsWith(".gif")}
+                    loading="lazy"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 sm:gap-4">
+                    {project.href ? (
+                      <Link
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-w-0 break-words text-gray-200 hover:text-accent transition-colors duration-200"
+                      >
+                        {project.title.toLowerCase()}
+                      </Link>
+                    ) : (
+                      <span className="min-w-0 break-words text-gray-200">
+                        {project.title.toLowerCase()}
+                      </span>
+                    )}
+                    <span className="text-xs sm:text-sm text-gray-500 sm:text-gray-400 sm:text-right sm:shrink-0 break-words">
+                      {project.tags.join(" • ")}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-gray-400 leading-relaxed break-words">
+                    {project.description}
+                  </p>
+                </div>
               </div>
-              <p className="mt-1 text-sm text-gray-400 leading-relaxed break-words">
-                {project.description}
-              </p>
             </div>
           )
         })}

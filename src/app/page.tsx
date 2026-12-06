@@ -9,25 +9,27 @@ const experienceItems: Item[] = [
   {
     title: "Algorized",
     role: "Software Engineer",
-    description: "Software engineering at Algorized in Campbell, California.",
+    period: "Aug 2025 – Present",
+    description:
+      "Edge inference for people-sensing AI that lets industrial robots anticipate human movement, from radar and Wi-Fi signal processing to models deployed on GPUs and NPUs.",
     href: "https://www.algorized.com/",
     image: "",
   },
   {
     title: "The Autoware Foundation",
     role: "Robotics Software Engineer",
-    period: "May 2024 – Present",
+    period: "Jun 2024 – Jul 2025",
     description:
-      "Scaling end-to-end driving with bird's-eye-view perception, and improving localization with GNSS + IMU fusion in the open-source Autoware stack.",
+      "Reduced 3D detection and HD-mapping latency by 32% with quantization and TensorRT, and built the multi-camera and lidar data pipeline behind real-time bird's-eye-view fusion.",
     href: "https://drive.google.com/file/d/17ixYnYU9M5p4Ik1FpNxfaQZZLl2gVb9n/view?usp=sharing",
     image: "/images/autoware/eve.gif",
   },
   {
-    title: "Safe Autonomy Lab",
+    title: "xLab, University of Pennsylvania",
     role: "Research Assistant",
-    period: "Jan 2024 – May 2024",
+    period: "Jan 2024 – Jul 2025",
     description:
-      "Learned vehicle dynamics with the Koopman operator framework, and built trajectory planning and the full software stack for an autonomous go-kart that took 1st place at the autonomous go-kart competition at Purdue, ahead of UC Berkeley, UCSD and UMich.",
+      "Learned vehicle dynamics with Koopman operators for fast model-predictive control, and built the planning for an autonomous go-kart that cut race time by 26%.",
     href: "https://www.linkedin.com/feed/update/urn:li:activity:7203382940477575170/",
     image: "/images/penn/gokart.gif",
   },
@@ -36,7 +38,7 @@ const experienceItems: Item[] = [
     role: "Software Engineer",
     period: "Jun 2022 – May 2023",
     description:
-      "Built a distributed Radio Access Network simulation pipeline to 3GPP standards that secured a deal with a $2.8 billion company, and a diagnostic tool for a Qualcomm SoC that secured $1.2 million in funding.",
+      "Architected a RAN simulator with ML-driven handover, which helped secure a deal with a $2.8 billion company.",
     href: "https://www.fsid-iisc.in/incubatees/banyan-intelligence/",
     image: "/images/bi/bi.png",
   },
@@ -44,16 +46,16 @@ const experienceItems: Item[] = [
 
 const highlights: Highlight[] = [
   {
-    text: "1st place, autonomous go-kart competition at Purdue, ahead of UC Berkeley, UCSD and UMich.",
+    text: "Algorized's Predictive Safety Engine, shown with KUKA and Texas Instruments, named Best of CES 2026.",
+    href: "https://www.algorized.com/",
+  },
+  {
+    text: "1st place in both categories at the 2024 Autonomous Karting Series, Purdue, ahead of UC Berkeley and UCSD.",
     href: "https://www.linkedin.com/feed/update/urn:li:activity:7203382940477575170/",
   },
   {
-    text: "Built the 3GPP Radio Access Network simulator that secured Banyan Intelligence a deal with a $2.8 billion company.",
-    href: "https://www.fsid-iisc.in/incubatees/banyan-intelligence/",
-  },
-  {
-    text: "Built a Qualcomm SoC diagnostic tool that secured $1.2 million in funding.",
-    href: "https://www.fsid-iisc.in/incubatees/banyan-intelligence/",
+    text: "32% lower perception latency on autonomous vehicles through quantization and TensorRT.",
+    href: "https://drive.google.com/file/d/17ixYnYU9M5p4Ik1FpNxfaQZZLl2gVb9n/view?usp=sharing",
   },
 ]
 
