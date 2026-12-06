@@ -47,11 +47,11 @@ export default async function BlogPage() {
 
 export const metadata: Metadata = {
   title: "Blog",
-  description: "Writings on programming, computer science, and more.",
+  description: "Notes on robotics, machine learning and inference.",
   openGraph: {
     images: [
       {
-        url: "https://localhost:3000/og/home?title=blog",
+        url: "/og/home?title=blog",
       },
     ],
   },
