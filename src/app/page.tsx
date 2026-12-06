@@ -21,7 +21,7 @@ const experienceItems: Item[] = [
     period: "Jun 2024 – Jul 2025",
     description:
       "Reduced 3D detection and HD-mapping latency by 32% with quantization and TensorRT, and built the multi-camera and lidar data pipeline behind real-time bird's-eye-view fusion.",
-    href: "https://drive.google.com/file/d/17ixYnYU9M5p4Ik1FpNxfaQZZLl2gVb9n/view?usp=sharing",
+    href: "https://www.youtube.com/watch?v=0vtvaOf4Hbo",
     image: "/images/autoware/eve.gif",
   },
   {
@@ -30,7 +30,7 @@ const experienceItems: Item[] = [
     period: "Jan 2024 – Jul 2025",
     description:
       "Learned vehicle dynamics with Koopman operators for fast model-predictive control, and built the planning for an autonomous go-kart that cut race time by 26%.",
-    href: "https://www.linkedin.com/feed/update/urn:li:activity:7203382940477575170/",
+    href: "https://www.youtube.com/watch?v=pdBTIgp2APQ",
     image: "/images/penn/gokart.gif",
   },
   {
@@ -47,15 +47,15 @@ const experienceItems: Item[] = [
 const highlights: Highlight[] = [
   {
     text: "Algorized's Predictive Safety Engine, shown with KUKA and Texas Instruments, named Best of CES 2026.",
-    href: "https://www.algorized.com/",
+    href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7414968801550794752/",
   },
   {
     text: "1st place in both categories at the 2024 Autonomous Karting Series, Purdue, ahead of UC Berkeley and UCSD.",
-    href: "https://www.linkedin.com/feed/update/urn:li:activity:7203382940477575170/",
+    href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7201225126917328897/",
   },
   {
     text: "32% lower perception latency on autonomous vehicles through quantization and TensorRT.",
-    href: "https://drive.google.com/file/d/17ixYnYU9M5p4Ik1FpNxfaQZZLl2gVb9n/view?usp=sharing",
+    href: "https://www.youtube.com/watch?v=0vtvaOf4Hbo",
   },
 ]
 
