@@ -3,6 +3,7 @@ import { Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { Navbar } from "../components/navbar"
 import Analytics from '@/components/google-analytics';
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next"
 
 
 const geistMono = Geist_Mono({
@@ -56,6 +57,7 @@ export default function RootLayout({
           {children}
         </div>
         <Analytics />
+        <VercelAnalytics />
       </body>
     </html>
   )
