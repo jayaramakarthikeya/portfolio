@@ -12,16 +12,23 @@ export function Header() {
       <div className="flex flex-col gap-2 text-gray-400">
         <div className="flex items-center gap-2">
           <MapPin className="w-4 h-4" />
-          Philadelphia, PA
+          Campbell, California
         </div>
         <div className="flex items-center gap-2">
           <Building2 className="w-4 h-4" />
-          Robotics @ Penn
+          Software Engineer @ Algorized
         </div>
       </div>
       <p className="leading-relaxed animate-fade-in-up">
-      <b>Currently I&apos;m open to network for Full Time Roles starting from June, 2025. Please reach out to me through my email or linkedin.</b> I&apos;m a graduate student at the University of Pennsylvania and Robotics Software Engineer at the Autoware Foundation. My main current focus in on end to end autonomous driving with focus on perception, localization and mapping. 
-        If I&apos;m not coding, I&apos;m probably travelling, playing video games or watching comedy. 
+        I&apos;m a software engineer at Algorized, working where robotics,
+        machine learning and inference meet: taking models that learn from the
+        real world and making them run reliably on real machines. Along the way
+        I&apos;ve worked on end-to-end driving and GNSS + IMU localization at the
+        Autoware Foundation, learned vehicle dynamics and built the software for
+        a prize-winning autonomous go-kart at the Safe Autonomy Lab, and built
+        radio network simulation and SoC diagnostic tooling at Banyan
+        Intelligence. I studied robotics at the University of Pennsylvania. Off
+        the clock I travel, mostly to test my own localization without GPS.
       </p>
     </header>
   )

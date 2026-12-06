@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 const links = [
-  { title: "email", href: "mailto:jkarthik@seas.upenn.edu" },
+  { title: "email", href: "mailto:hey@jkarthik.com" },
   { title: "github", href: "https://github.com/jayaramakarthikeya" },
   { title: "linkedin", href: "https://www.linkedin.com/in/karthikeya-jayaram/" },
 ]
