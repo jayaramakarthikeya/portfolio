@@ -20,15 +20,13 @@ export function Header() {
         </div>
       </div>
       <p className="leading-relaxed animate-fade-in-up break-words">
-        I&apos;m a software engineer at Algorized, working where robotics,
-        machine learning and inference meet: taking models that learn from the
-        real world and making them run reliably on real machines. Along the way
-        I&apos;ve worked on end-to-end driving and GNSS + IMU localization at the
-        Autoware Foundation, learned vehicle dynamics and built the software for
-        a prize-winning autonomous go-kart at the Safe Autonomy Lab, and built
-        radio network simulation and SoC diagnostic tooling at Banyan
-        Intelligence. I studied robotics at the University of Pennsylvania. Off
-        the clock I travel, mostly to test my own localization without GPS.
+        I build inference for machines that share space with people. At
+        Algorized I work on edge AI that gives industrial robots awareness of
+        the humans around them. Previously I worked on perception and
+        localization for autonomous vehicles at the Autoware Foundation and on
+        learned dynamics at Penn&apos;s xLab. MS in Electrical and Systems
+        Engineering, University of Pennsylvania. Off the clock I travel, mostly
+        to test my own localization without GPS.
       </p>
     </header>
   )
