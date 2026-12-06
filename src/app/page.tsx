@@ -46,27 +46,23 @@ const experienceItems: Item[] = [
 
 const highlights: Highlight[] = [
   {
-    title: "Best of CES 2026",
-    text: "Algorized's Predictive Safety Engine, showcased with KUKA and Texas Instruments.",
+    text: "Best of CES 2026: Algorized's Predictive Safety Engine, showcased with KUKA and Texas Instruments.",
     image: "/images/algorized/ces-2026.jpg",
     href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7414968801550794752/",
   },
   {
-    title: "BEV Fusion Demo for TIER IV",
-    text: "Learning-enabled multi-camera and lidar perception, demonstrated to the president of TIER IV North America at Penn's Autoware Center of Excellence.",
+    text: "Demonstrated learning-enabled multi-camera and lidar BEV fusion to the president of TIER IV North America at Penn's Autoware Center of Excellence.",
     href: "https://www.linkedin.com/feed/update/urn:li:activity:7318785614647070720/",
     video: "/videos/bev-fusion.mp4",
     image: "/images/autoware/bev-fusion.jpg",
   },
   {
-    title: "1st Place, 2024 National Autonomous Go\u2011Karting Series",
-    text: "Won both the Open and Reactive categories with Penn's fully autonomous go-kart.",
+    text: "1st place in both the Open and Reactive categories at the 2024 National Autonomous Go\u2011Karting Series.",
     href: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7201225126917328897/",
     image: "/images/penn/gokart.gif",
   },
   {
-    title: "Autonomous Driving on Autoware",
-    text: "Full autonomy on the open-source Autoware stack, with 3D perception made 32% faster through quantization and TensorRT.",
+    text: "GNSS alone is noisy and an IMU alone drifts, so I fused them with an Extended Kalman Filter in ROS\u00a02, giving the Autoware vehicle accurate localization for autonomous navigation.",
     href: "https://www.youtube.com/watch?v=0vtvaOf4Hbo",
     image: "/images/autoware/eve.gif",
   },

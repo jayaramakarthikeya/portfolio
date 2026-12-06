@@ -3,7 +3,6 @@ import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 
 export type Highlight = {
-  title: string
   text: string
   href?: string
   // Demo GIF or photo. Without one, the card shows `label` as a typographic tile.
@@ -59,19 +58,20 @@ export function HighlightsSection({ items }: { items: Highlight[] }) {
           const body = (
             <>
               <Media item={item} />
-              <h3 className="mt-3 font-bold text-white group-hover:text-accent transition-colors duration-200">
-                {item.title}
-                {item.href && (
-                  <ArrowUpRight className="inline w-4 h-4 ml-1 text-gray-500 group-hover:text-accent transition-colors duration-200" />
-                )}
-              </h3>
-              <p className="mt-1 text-sm text-gray-400 leading-relaxed break-words">
-                {item.text}
+              <p className="mt-3 text-sm text-gray-300 leading-relaxed break-words group-hover:text-accent transition-colors duration-200">
+                {/* Keep the arrow attached to the last word so it never wraps alone */}
+                {item.text.slice(0, item.text.lastIndexOf(" ") + 1)}
+                <span className="whitespace-nowrap">
+                  {item.text.slice(item.text.lastIndexOf(" ") + 1)}
+                  {item.href && (
+                    <ArrowUpRight className="inline w-4 h-4 ml-1 text-gray-500 group-hover:text-accent transition-colors duration-200" />
+                  )}
+                </span>
               </p>
             </>
           )
           return (
-            <li key={item.title} className="min-w-0">
+            <li key={item.text} className="min-w-0">
               {item.href ? (
                 <Link href={item.href} target="_blank" rel="noopener noreferrer" className="group block">
                   {body}
