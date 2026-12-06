@@ -21,6 +21,9 @@ export function Navbar() {
         case "h":
           router.push("/")
           break
+        case "p":
+          router.push("/projects")
+          break
         case "b":
           router.push("/blog")
           break
@@ -40,6 +43,13 @@ export function Navbar() {
           className="hover:text-accent transition-colors duration-200"
         >
           [h] home
+        </Link>
+        <Link
+          href="/projects"
+          prefetch={true}
+          className="hover:text-accent transition-colors duration-200"
+        >
+          [p] projects
         </Link>
         <Link
           href="/blog"
