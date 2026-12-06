@@ -38,7 +38,7 @@ const experienceItems: Item[] = [
     role: "Software Engineer",
     period: "Jun 2022 – May 2023",
     description:
-      "Architected a RAN simulator with ML-driven handover, which helped secure a deal with a $2.8 billion company.",
+      "Designed a radio access network simulator from scratch for ML-driven handover: E2 node simulation connected to a near-real-time RIC with a 1 ms control loop, used to test handover algorithms across NS-3 network scenarios, which helped secure a deal with a $2.8 billion company.",
     href: "https://www.fsid-iisc.in/incubatees/banyan-intelligence/",
     image: "",
   },
